@@ -57,6 +57,7 @@ function dec(s){try{s=s.trim();if(!s.startsWith('BEE1:'))return null;const o=JSO
 function cp(t,btn){navigator.clipboard.writeText(t).then(()=>btn.textContent='Скопировано ✓').catch(()=>prompt('Скопируй вручную:',t))}
 function show(h){$('card').innerHTML=h;$('ov').style.display='flex'}
 const lvl=()=>g?Math.floor(g.views/1e6):0;
+const viewMult=()=>1+0.25*Math.floor((g?g.views:0)/500000);
 
 function boot(){show(`<h1>🐝 Пчелиный рой</h1><p>Вставь строку сохранения или начни новую игру:</p><textarea id="sv" rows="4"></textarea>
 <div class="grid"><button onclick="loadSave()"><b>Загрузить</b></button><button onclick="menu()"><b>Новая игра</b></button></div><p id="er" class="hint"></p>`)}
@@ -131,7 +132,7 @@ function update(dt){
   if(d<g.b.m){q.x+=(p.x-q.x)/d*200*dt;q.y+=(p.y-q.y)/d*200*dt}
   if(d<18){let pts=1;
    if(g.lastC===q.c){pts=3;g.lastC=null;say('1 + 1 = 3 !')}else g.lastC=q.c;
-   g.score+=Math.round(pts*g.b.x);g.pollen.splice(i,1)}
+   g.score+=Math.round(pts*g.b.x*viewMult());g.pollen.splice(i,1)}
  }
  const s=g.sofa;s.cd=Math.max(0,s.cd-dt);
  const onSofa=Math.hypot(p.x-s.x,p.y-s.y)<34&&s.cd<=0;
@@ -203,7 +204,7 @@ function draw(){
  $('h1').textContent='❤️'.repeat(Math.max(0,g.p.hp));
  $('h2').textContent='🍯 Счёт: '+g.score;
  $('h3').textContent='💾 Оперативка: ×'+Math.min(9000,1+g.score*30);
- $('h4').textContent='📱 '+g.views.toLocaleString('ru')+' · ур. '+lvl();
+ $('h4').textContent='📱 '+g.views.toLocaleString('ru')+' · ×'+viewMult().toFixed(2)+' · ур. '+lvl();
 }
 function loop(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
