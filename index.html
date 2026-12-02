@@ -98,7 +98,7 @@ function play(){
  bgm.play().catch(()=>{});
  const b=B[S.sel];
  g={b:{s:b[2],hp:b[3],m:b[4],x:b[5]},p:{x:W/2,y:H-90,hp:b[3],max:b[3]},score:0,views:0,lastC:null,pollen:[],t:0,lasers:[],kot:null,nextKot:12,lv:lvl(),
-  sofa:{x:110,y:110,cd:0,sit:0},squint:0,nextSq:14,msg:'',msgT:0,over:false,
+  sofa:{x:R(80,W-80),y:R(80,H-80),cd:0,sit:0},squint:0,nextSq:14,msg:'',msgT:0,over:false,
   foes:[{n:'Мама Ермека',e:'👩',x:150,y:300,wx:150,wy:300,cd:2,col:'#ff3b30'},{n:'Саша',e:'🧑',x:650,y:300,wx:650,wy:300,cd:3.5,col:'#00e5ff'}]};
  $('ov').style.display='none';say('Вперёд, за пыльцой!');
 }
