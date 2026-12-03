@@ -99,7 +99,7 @@ function play(){
  bgm.play().catch(()=>{});
  const b=B[S.sel];
  g={b:{s:b[2],hp:b[3],m:b[4],x:b[5]},p:{x:W/2,y:H-90,hp:b[3],max:b[3]},score:0,views:0,lastC:null,pollen:[],t:0,lasers:[],kot:null,nextKot:12,lv:lvl(),
-  sofa:{x:R(80,W-80),y:R(80,H-80),cd:0,sit:0},squint:0,nextSq:14,msg:'',msgT:0,over:false,
+  sofa:{x:R(80,W-80),y:R(80,H-80),cd:0,sit:0,gone:0,resp:0},squint:0,nextSq:14,msg:'',msgT:0,over:false,
   foes:[{n:'Мама Ермека',e:'👩',x:150,y:300,wx:150,wy:300,cd:2,col:'#ff3b30'},{n:'Саша',e:'🧑',x:650,y:300,wx:650,wy:300,cd:3.5,col:'#00e5ff'}]};
  $('ov').style.display='none';say('Вперёд, за пыльцой!');
 }
@@ -134,9 +134,41 @@ function update(dt){
    if(g.lastC===q.c){pts=3;g.lastC=null;say('1 + 1 = 3 !')}else g.lastC=q.c;
    g.score+=Math.round(pts*g.b.x*viewMult());g.pollen.splice(i,1)}
  }
- const s=g.sofa;s.cd=Math.max(0,s.cd-dt);
- const onSofa=Math.hypot(p.x-s.x,p.y-s.y)<34&&s.cd<=0;
- if(onSofa){s.sit+=dt;if(s.sit>=1){p.hp=Math.min(p.max,p.hp+2);s.cd=20;s.sit=0;say('Диван вылечил пчелу 🛋️')}}else s.sit=0;
+ const s=g.sofa;
+ s.cd=Math.max(0,s.cd-dt);
+ 
+ // onSofa нужен ниже для проверки лазеров — объявляем здесь
+ let onSofa=false;
+ 
+ // если диван исчез — тикаем таймер и возвращаем его в новое место
+ if(s.gone>0){
+   s.gone-=dt;
+   s.sit=0;
+   if(s.gone<=0){
+     s.x=R(80,W-80);
+     s.y=R(80,H-80);
+     s.cd=0;
+     s.gone=0;
+     s.resp=0;
+     say('Диван снова появился 🛋️');
+   }
+ } else {
+   onSofa=Math.hypot(p.x-s.x,p.y-s.y)<34&&s.cd<=0;
+   if(onSofa){
+     s.sit+=dt;
+     if(s.sit>=1){
+       p.hp=Math.min(p.max,p.hp+2);
+       s.cd=20;
+       s.sit=0;
+       // диван исчезает после лечения
+       s.gone = 6 + Math.random()*8;   // 6–14 секунд отсутствия
+       s.resp=0;
+       say('Диван вылечил пчелу и исчез 🛋️💨');
+     }
+   } else {
+     s.sit=0;
+   }
+ }
  if(g.squint>0){g.squint-=dt}else if(g.t>=g.nextSq){g.squint=8;g.nextSq=g.t+24;say('КОСОГЛАЗИЕ! Лучи двоятся!')}
  const pace=Math.min(2,1+g.t/150)+lv*.2;
  for(const f of g.foes){
@@ -184,9 +216,13 @@ function draw(){
  ctx.fillStyle='rgba(255,255,255,.12)';
  for(let i=0;i<40;i++){ctx.beginPath();ctx.arc((i*173)%W,(i*97)%H,6,0,6.28);ctx.fill()}
  const s=g.sofa;
- ctx.font='36px serif';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.globalAlpha=s.cd>0?.4:1;ctx.fillText('🛋️',s.x,s.y);ctx.globalAlpha=1;
- if(s.sit>0){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,28,-1.57,-1.57+6.28*s.sit);ctx.stroke()}
+ctx.font='36px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+if(s.gone<=0){
+  ctx.globalAlpha=s.cd>0?.4:1;
+  ctx.fillText('🛋️',s.x,s.y);
+  ctx.globalAlpha=1;
+  if(s.sit>0){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,28,-1.57,-1.57+6.28*s.sit);ctx.stroke()}
+}
  for(const q of g.pollen){ctx.fillStyle=q.c==='r'?'#e53935':'#8e44ad';ctx.beginPath();ctx.arc(q.x,q.y,7,0,6.28);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
  for(const L of g.lasers)for(const o of L.off){
   ctx.beginPath();ctx.moveTo(L.x,L.y);ctx.lineTo(L.x+Math.cos(L.a+o)*1200,L.y+Math.sin(L.a+o)*1200);
