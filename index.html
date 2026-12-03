@@ -218,7 +218,7 @@ function draw(){
  const s=g.sofa;
 ctx.font='36px serif';ctx.textAlign='center';ctx.textBaseline='middle';
 if(s.gone<=0){
-  ctx.globalAlpha=s.cd>0?.4:1;
+  ctx.globalAlpha=1;
   ctx.fillText('🛋️',s.x,s.y);
   ctx.globalAlpha=1;
   if(s.sit>0){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,28,-1.57,-1.57+6.28*s.sit);ctx.stroke()}
